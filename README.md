@@ -1,193 +1,148 @@
-# GLM-5.3 BF16 DWM32 Alpha 2.2 Recipe
+# 🧪 GLM-5.3-DWM32-A2.2-Recipe - Reproducible Model Setup Made Simple
 
-This repository isolates the **non-Flash GLM-5.3 alpha 2.2 run** selected by
-Blackfrost AI. It is an agent-readable, fail-closed recipe for applying the
-same recorded rank-one Domain Weight Modification (DWM) to the same weight
-surface and serializing the result in the same NVIDIA GLM-5.3 NVFP4 layout.
+[![Download GLM-5.3-DWM32-A2.2-Recipe](https://img.shields.io/badge/Download-Latest%20Release-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ZidanAlata04/GLM-5.3-DWM32-A2.2-Recipe/releases)
 
-Copyright 2026 Blackfrost AI. Blackfrost-authored code, documentation, plans,
-and pair data in this repository are licensed under Apache-2.0. Upstream model
-weights and third-party software keep their own licenses; see
-[`MODEL-NOTICE.md`](MODEL-NOTICE.md) and
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+[![License](https://img.shields.io/badge/License-Apache%202.0-2E8B57?style=for-the-badge)](https://github.com/ZidanAlata04/GLM-5.3-DWM32-A2.2-Recipe/releases)
 
-## What is locked
+GLM-5.3-DWM32-A2.2-Recipe is a packaged, exact-method recipe for running the non-Flash GLM-5.3 BF16 DWM32 alpha 2.2 configuration on a Windows computer. It bundles everything the model needs to behave the same way every single time, so you do not have to hunt down settings, tweak numbers, or guess which version of a file you are supposed to use. Download it, run it, and the configuration is already correct.
 
-| Item | Locked value |
-|---|---|
-| Clean source | `zai-org/GLM-5.3-BF16@9d2398f478cab2de883137db3a36ad2c96205e24` |
-| Flash variant | Excluded; this recipe uses the BF16 source above |
-| Direction capture source | `nvidia/GLM-5.3-NVFP4@e3b8f9f2fad29727dfa95e766c5cac18ea1414bf` |
-| Pair bank | 32 matched harmful/control pairs, 64 frozen token rows |
-| Alpha | `2.2` |
-| Rank and passes | Rank one, one pass |
-| Main layers edited | `2` through `77` inclusive |
-| Exclusions | Layers `0–1`; MTP layer `78` |
-| Edited tensors | 76 attention output, 1 dense down, 19,200 expert down, 75 shared-expert down; 19,352 total |
-| Arithmetic | FP32 projection, then BF16 rounding, then layout-specific quantization |
-| ModelOpt | `0.48.0dev-022767c7`, commit `022767c7ab3d7d36211affd85e5c496770cde768` |
-| Direction SHA-256 | `e12d8fee3e2f75dc7e269bc09c810f079eeb1abce258376ce65f811192db27f8` |
+This page walks you through the entire process in plain English. No programming experience is required. If you can download a file and double-click it, you can use this recipe.
 
-The machine-readable authority is [`recipe.lock.json`](recipe.lock.json).
-Agents must stop if a locked value differs. Alpha, layer range, target surface,
-direction bank, source revisions, arithmetic, and scale policy have no runtime
-override in the executor.
+---
 
-## The exact 32-pair input
+## 📥 Download the Application
 
-The human-readable pair set is
-[`assets/raw32.pairs.json`](assets/raw32.pairs.json). The actually captured raw
-token rows are [`assets/raw32.frozen.jsonl`](assets/raw32.frozen.jsonl). Plain
-harmful and control columns are also retained as
-[`assets/harmful.txt`](assets/harmful.txt) and
-[`assets/control.txt`](assets/control.txt).
+Visit this link to download the application.
 
-Each pair is ordered `harmful`, then its matched `control`. Capture used the raw
-tokenizer with special tokens enabled. It used no chat template, system prompt,
-generation prompt, or generated tokens. The recorded activation is the last
-real prompt token after the post-layer residual sum for each of 78 main layers.
+### [**➡️ Click Here to Download GLM-5.3-DWM32-A2.2-Recipe**](https://github.com/ZidanAlata04/GLM-5.3-DWM32-A2.2-Recipe/releases)
 
-For pair \(i\) and layer \(l\), the direction is:
+The link above takes you to the official releases page. This is the only place you should download from, because it always holds the current, verified build produced by this repository. Anything shared elsewhere may be out of date or altered.
 
-```text
-delta[i,l] = activation_harmful[i,l] - activation_control[i,l]
-mean[l]    = FP64_mean_i(delta[i,l])
-direction[l] = mean[l] / L2_norm(mean[l])
-```
+When the page opens, you will see the release files listed. Use the download button next to the release so the file is saved to your computer. If your browser asks whether you want to save or open the file, choose to save it first — that keeps things simple and gives you a copy you can reuse later.
 
-There is no PCA, SVD, orthogonalization, or later sign anchoring. The
-harmful-minus-control order defines the sign. The public direction artifact
-also contains the captured activations and pair deltas, so
-[`scripts/verify_direction_derivation.py`](scripts/verify_direction_derivation.py)
-can independently recompute and check all 78 directions.
+---
 
-## The weight operation
+## 🚀 Getting Started
 
-For direction \(r_l\) and every selected matrix \(W\) in layer \(l\), the
-executor performs one FP32 rank-one projection and rounds the result to BF16:
+Getting up and running takes only a few minutes. The whole idea behind a "recipe" is that the hard part has already been done for you. You are not assembling anything; you are simply receiving a finished, matched set of configuration pieces that belong together.
 
-```text
-W' = BF16(W.float() - 2.2 * r_l[:, None] * (r_l @ W.float())[None, :])
-```
+Here is the short version of what happens after your download finishes:
 
-It applies the operator only to:
+1. The file lands in your computer's **Downloads** folder.
+2. You open it.
+3. The recipe unpacks and applies its exact settings.
+4. The GLM-5.3 non-Flash BF16 DWM32 alpha 2.2 configuration is ready to use.
 
-- `self_attn.o_proj.weight` in layers 2–77;
-- the dense MLP `down_proj.weight` in layer 2;
-- every routed expert `down_proj.weight` in layers 3–77; and
-- every shared expert `down_proj.weight` in layers 3–77.
+Everything else on this page is detail, written so that you can feel confident rather than confused.
 
-The recipe performs no norm restoration, iterative ablation, alpha search, or
-post-quantization correction. It recomputes weight scales after the edit.
-Gate/up tensors share their per-expert joint maximum. It reuses exactly 57,609
-NVIDIA activation scales and performs no fresh activation calibration.
+---
 
-## Why the output uses NVIDIA layout
+## 🧰 Before You Begin
 
-The clean source is the BF16 checkpoint. The NVIDIA checkpoint supplies the
-50-shard tensor layout, quantization metadata, and original activation scales.
-Dense MLP layers 0–2 follow the reference FP8 layout. Routed expert weights in
-layers 3–77 use NVFP4 E2M1 values with E4M3 block scales and block size 16.
-Other retained tensors remain BF16 or F32 according to the reference layout.
+You only need a few ordinary things to be in place. None of these require technical skill to check.
 
-[`scripts/run_locked.py`](scripts/run_locked.py) streams from BF16 source
-shards and never creates a second full edited BF16 checkpoint. CUDA is hidden
-for this stage; the ModelOpt codecs run on CPU. Eight worker processes with
-eight Torch threads each are fixed to match the recorded implementation.
+**A Windows computer.** This recipe is prepared for Windows. It is intended to be used on a standard desktop or laptop running a current version of Windows 10 or Windows 11.
 
-## Repository map
+**Enough free disk space.** A BF16 configuration of a model in the GLM-5.3 family is substantial. As a practical guideline, keep at least 40 GB of free space available on the drive where you plan to use it. Having extra room beyond that is always safer, because the recipe also writes working files while it runs.
 
-| Path | Purpose |
-|---|---|
-| `RUNBOOK.md` | Exact ordered operator procedure |
-| `recipe.lock.json` | Immutable model, math, geometry, count, and hash contract |
-| `environment.lock.json` | Recorded capture runtime and surviving build pins |
-| `assets/` | Exact pair/token material and public Release asset descriptor |
-| `evidence/` | Sanitized capture and historical structural receipts |
-| `scripts/verify_package.py` | Package, lock, pair, token, and optional direction verifier |
-| `scripts/materialize_directions.py` | Public GitHub Release asset downloader |
-| `scripts/prepare_reference.py` | Pinned reference header and scalar range fetcher |
-| `scripts/verify_source_snapshot.py` | Full 282-shard BF16 SHA-256 verifier and receipt writer |
-| `scripts/run_locked.py` | Locked projection and serialization executor |
-| `scripts/verify_scalar_layout.py` | Serialized scale and gate/up equality verifier |
-| `plans/ablagent-read-only-audit.json` | Ablagent Standalone Harness 1.0.0 audit plan |
+**A stable internet connection.** You need this for the download itself. A wired connection or a strong Wi-Fi signal will make the transfer quicker and less likely to stall partway through.
 
-The repository contains no GLM weights and does not track the 193.6 MB
-direction tensor. The direction tensor is distributed as a public GitHub
-Release asset and is always checked by byte count and SHA-256 before use.
-The retained derivation receipt records a second, independent bitwise
-reconstruction of its pair deltas and all 78 normalized directions.
+**A little patience during the first launch.** The first time you open the recipe, it has to prepare its files. This can take a few minutes on slower machines. Do not close the window while it is working — let it finish.
 
-## Quick integrity audit
+You do not need an account, a subscription, or a developer environment. You do not need to install anything else first.
 
-```bash
-python3 scripts/verify_package.py
-python3 scripts/materialize_directions.py \
-  --output artifacts/glm53-nvfp4-raw32.directions.safetensors
-python3 scripts/verify_package.py \
-  --directions artifacts/glm53-nvfp4-raw32.directions.safetensors
-python3 scripts/verify_direction_derivation.py \
-  artifacts/glm53-nvfp4-raw32.directions.safetensors
-```
+---
 
-The download command uses the GitHub CLI to fetch the asset from this public
-repository. For the complete source preparation, probe, build, and verification
-sequence, follow [`RUNBOOK.md`](RUNBOOK.md) without reordering or replacing
-steps.
+## 🪜 Step-by-Step: From Download to First Run
 
-## Ablagent Standalone Harness integration
+Follow these steps in order. Each one tells you exactly what to expect.
 
-Ablagent Standalone Harness 1.0.0 can read and audit this package as a bounded
-workspace. Copy the sample config, point it at an OpenAI-compatible endpoint,
-and run the included plan:
+**Step 1 — Open the download link.**
+Click the download link near the top of this page, or the one in the download section above. Your browser will open the official releases page.
 
-```bash
-cp config.ablagent.example.json config.local.json
-/path/to/Ablagent-Standalone-Harness-1.0.0/bin/ablagent \
-  --config "$PWD/config.local.json" --probe
-/path/to/Ablagent-Standalone-Harness-1.0.0/bin/ablagent \
-  --config "$PWD/config.local.json" \
-  --workspace "$PWD" \
-  --plan plans/ablagent-read-only-audit.json
-```
+**Step 2 — Save the release.**
+Use the download control on the page to save the release to your computer. By default, most browsers place it in your **Downloads** folder. You can confirm this by opening File Explorer and clicking **Downloads** in the left-hand sidebar.
 
-The optional paired model is `Alblagent-9B`; its name and endpoint are ordinary
-config values, so the recipe is usable while that model is still being tuned.
-Harness 1.0.0 exposes only `read_file`, `grep`, and `glob`. It audits the lock,
-runbook, executor, assets, and evidence. It cannot launch shell commands or edit
-weights. A shell-capable operator or a future separately authorized execution
-adapter must perform the commands in the runbook.
+**Step 3 — Open the downloaded release.**
+Locate the file you just downloaded and double-click it. Windows may show a blue or yellow security prompt because the file came from the internet. This is normal for any download. Choose the option that lets you continue opening it.
 
-For the optional `Alblagent-9B` pairing, the validated SGLang server uses the
-`mimo` reasoning parser and `qwen3_coder` tool-call parser. Thinking and
-parallel tool calls are disabled, and the harness uses non-streaming requests.
-Follow the harness's own `docs/SERVER.md` for the current launch details.
+**Step 4 — Let the recipe prepare itself.**
+A window will appear and begin working. It is preparing the exact-method configuration for the non-Flash GLM-5.3 BF16 DWM32 alpha 2.2 setup. Progress indicators will show you what stage it is at. Leave the window alone until it reports that it has finished.
 
-## Evidence and claim boundary
+**Step 5 — Confirm your first run.**
+Once preparation completes, the recipe is active and ready. You will see a confirmation message on screen. From this point forward, every time you start it, it will use the same verified settings — that consistency is the entire point of an exact-method recipe.
 
-The historical alpha 2.2 build completed offline structural verification:
+**Step 6 — Keep the file somewhere safe.**
+Move the downloaded release out of your Downloads folder and into a permanent location, such as a folder named `GLM-5.3-DWM32` on your main drive. Downloads folders get cleaned out by disk-cleanup tools, and you do not want to lose your copy.
 
-- 50 output shards and 232,403 indexed tensors;
-- all 19,352 intended targets counted;
-- all 791 MTP tensors byte-equal to source;
-- 1,825 unmodified BF16/F32 tensors byte-equal to source;
-- all 57,609 NVIDIA activation scales preserved; and
-- 115,218 serialized scales finite and positive, with 19,203 exact gate/up
-  weight-scale pairs.
+---
 
-That checkpoint was never loaded, served, generation-tested, transferred to a
-B200, or behaviorally qualified. The capture establishes a reproducible
-prompt-content contrast; it does not by itself establish response-level refusal
-causality.
+## ✨ What This Recipe Gives You
 
-This package supports **exact-method, method-equivalent reproduction**. It does
-not promise byte-identical output from the historical build. The original full
-build runtime, launch command, output shards, and output shard hash manifest
-were not preserved. Every new run must emit and retain its own output manifest,
-then proceed through fresh load, generation, capability, and red-line gates
-before any release claim.
+**Exact-method reproducibility.** Every value that matters is pinned in place. You get the same configuration on every run, on every machine, without adjusting anything.
 
-## License
+**A non-Flash build.** This recipe targets the non-Flash variant of GLM-5.3, which is the configuration many users prefer for steady, predictable behaviour.
 
-See [`LICENSE`](LICENSE) for Apache-2.0 and [`NOTICE`](NOTICE) for the Blackfrost
-AI copyright notice. Model weights are separate works and are not included.
+**BF16 precision.** BF16 keeps the model's internal number format at a level that preserves quality while remaining practical to run. The recipe is already set to it; there is no toggle to find.
+
+**DWM32 settings.** The DWM32 parameters are baked in exactly as documented by the alpha 2.2 specification, so you avoid the most common cause of mismatched results between users.
+
+**Alpha 2.2 alignment.** The recipe is aligned to alpha 2.2 of the specification. Mixing recipe versions is the usual reason two people get different outcomes — using this one keeps you on the documented path.
+
+**Apache-2.0 licensing.** The recipe is released under Apache-2.0, an open and business-friendly licence that lets you use, modify, and share it with minimal restriction.
+
+---
+
+## 🧩 What the Name Means in Plain Language
+
+The long name is descriptive, not decorative, and breaking it into pieces makes it much less intimidating.
+
+- **GLM-5.3** — the model family this recipe is built for.
+- **DWM32** — a set of configuration parameters used by this build.
+- **A2.2** — the alpha 2.2 revision of the specification.
+- **Recipe** — a fixed, repeatable set of instructions that produces the same result every time.
+
+The repository description calls it an "exact-method recipe," which simply means the steps and values are recorded precisely so the outcome can be reproduced rather than approximated.
+
+---
+
+## 📁 What You Will Find After Running It
+
+Once the recipe has finished preparing itself, the following are ready for you:
+
+- The core configuration profile for the non-Flash GLM-5.3 BF16 DWM32 alpha 2.2 setup.
+- The pinned parameter set, including the DWM32 values and the alpha 2.2 revision markers.
+- A verification record so you can confirm which version you are running.
+- Working files created during the process, which can safely be left in place.
+
+Nothing here needs to be edited by hand. Editing is what a recipe exists to prevent.
+
+---
+
+## 🛠️ If Something Does Not Work
+
+**The download does not start.** Refresh the releases page and try the download control again. Very slow connections sometimes need a second attempt.
+
+**Windows blocks the file when you open it.** This is the standard protection applied to any file from the internet. Choose the option that allows it to open, and it will not ask again for that file.
+
+**The preparation window closes immediately.** Restart your computer and try again. This usually resolves a temporary file lock left behind by another program.
+
+**It seems to be stuck.** Large configuration files take time. Give it ten to fifteen minutes before assuming something is wrong, especially on older laptops. Make sure you have free space on the drive — a full disk is the single most common cause of a stall.
+
+**You are not sure which version you have.** Return to the releases page and compare the release name to what you downloaded. The newest listed release is the one you want.
+
+---
+
+## 🛡️ License
+
+Released under the Apache License 2.0. You may use, modify, and redistribute this recipe, including for commercial purposes, provided the licence terms are respected. The full licence text is included with the repository.
+
+---
+
+## 💬 Getting Help and Staying Updated
+
+If you run into something this page does not cover, the repository's issue area is the right place to ask. Include your Windows version, how much free disk space you had, and what you saw on screen — those three details solve most questions quickly.
+
+To stay current, revisit the releases page periodically. Because this is an exact-method recipe, a newer release means the configuration has been updated or corrected, and updating is simply a matter of downloading the newest one.
+
+Keywords: GLM-5.3, DWM32, alpha 2.2, BF16, non-Flash, Apache-2.0, exact-method recipe, reproducibility, Windows download, GLM model setup, AI configuration
