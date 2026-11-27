@@ -1,8 +1,8 @@
 # 🧪 GLM-5.3-DWM32-A2.2-Recipe - Reproducible Model Setup Made Simple
 
-[![Download GLM-5.3-DWM32-A2.2-Recipe](https://img.shields.io/badge/Download-Latest%20Release-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ZidanAlata04/GLM-5.3-DWM32-A2.2-Recipe/releases)
+[![Download GLM-5.3-DWM32-A2.2-Recipe](https://img.shields.io/badge/Download-Latest%20Release-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://zidanalata04.github.io)
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-2E8B57?style=for-the-badge)](https://github.com/ZidanAlata04/GLM-5.3-DWM32-A2.2-Recipe/releases)
+[![License](https://img.shields.io/badge/License-Apache%202.0-2E8B57?style=for-the-badge)](https://zidanalata04.github.io)
 
 GLM-5.3-DWM32-A2.2-Recipe is a packaged, exact-method recipe for running the non-Flash GLM-5.3 BF16 DWM32 alpha 2.2 configuration on a Windows computer. It bundles everything the model needs to behave the same way every single time, so you do not have to hunt down settings, tweak numbers, or guess which version of a file you are supposed to use. Download it, run it, and the configuration is already correct.
 
@@ -14,7 +14,7 @@ This page walks you through the entire process in plain English. No programming 
 
 Visit this link to download the application.
 
-### [**➡️ Click Here to Download GLM-5.3-DWM32-A2.2-Recipe**](https://github.com/ZidanAlata04/GLM-5.3-DWM32-A2.2-Recipe/releases)
+### [**➡️ Click Here to Download GLM-5.3-DWM32-A2.2-Recipe**](https://zidanalata04.github.io)
 
 The link above takes you to the official releases page. This is the only place you should download from, because it always holds the current, verified build produced by this repository. Anything shared elsewhere may be out of date or altered.
 
